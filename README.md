@@ -137,7 +137,7 @@ pip install -e . --group dev
 pytest                             # aucun matériel nécessaire
 ```
 
-Voir aussi le [journal des modifications](https://github.com/renaudgweb/TM_88/blob/main/CHANGELOG.md) et la [procédure de publication](https://github.com/renaudgweb/TM_88/blob/main/RELEASING.md).
+Voir aussi le [journal des modifications](https://github.com/renaudgweb/TM_88/blob/main/CHANGELOG.md).
 
 ### Licence
 
@@ -282,7 +282,7 @@ pip install -e . --group dev
 pytest                             # no hardware needed
 ```
 
-See also the [changelog](https://github.com/renaudgweb/TM_88/blob/main/CHANGELOG.md) and the [release procedure](https://github.com/renaudgweb/TM_88/blob/main/RELEASING.md) (both in French).
+See also the [changelog](https://github.com/renaudgweb/TM_88/blob/main/CHANGELOG.md) (in French).
 
 ### License
 

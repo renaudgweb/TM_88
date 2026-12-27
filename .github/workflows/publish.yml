@@ -1,4 +1,4 @@
-# Publie sur PyPI à la publication d'une release GitHub (voir RELEASING.md).
+# Publie sur PyPI à la publication d'une release GitHub.
 # Lancé à la main (workflow_dispatch), il construit et vérifie sans rien publier.
 name: Publication PyPI
 
