@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tm88"
+version = "0.1.0"
+description = "Print text, images and cards on an Epson TM-T88III receipt printer over serial (RS-232), on Linux"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "RenaudG" }]
+keywords = [
+    "epson",
+    "escpos",
+    "esc-pos",
+    "receipt-printer",
+    "rs232",
+    "serial",
+    "thermal-printer",
+    "tm-t88iii",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: French",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Printing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "pillow>=9.1",      # Image.Resampling
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+tm88 = "tm88:main"
+
+[project.urls]
+Homepage = "https://github.com/renaudgweb/TM_88"
+Issues = "https://github.com/renaudgweb/TM_88/issues"
+Changelog = "https://github.com/renaudgweb/TM_88/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["build", "pytest", "twine"]
+
+[tool.setuptools]
+py-modules = ["tm88"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
