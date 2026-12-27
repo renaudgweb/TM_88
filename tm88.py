@@ -3,14 +3,14 @@
 sous Linux, utilisable aussi en ligne de commande. Ce n'est pas un pilote CUPS.
 
 Installation :
-    pip install -r requirements.txt
+    pip install tm88
     sudo usermod -aG dialout $USER      # puis se reconnecter
 
 En ligne de commande :
-    python3 tm88.py --etat                     # l'imprimante répond-elle ?
-    python3 tm88.py --test                     # fiche de démonstration
-    python3 tm88.py --image dessin.png         # une image seule
-    python3 tm88.py --fiche fiche.json         # une fiche complète
+    tm88 --etat                     # l'imprimante répond-elle ?
+    tm88 --test                     # fiche de démonstration
+    tm88 --image dessin.png         # une image seule
+    tm88 --fiche fiche.json         # une fiche complète
     (options : --port /dev/ttyUSB0 --baud 38400 --flux auto
                --largeur 512 --colonnes 42 ; 576 et 48 pour un modèle à 203 dpi)
 
