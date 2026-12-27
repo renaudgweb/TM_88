@@ -29,10 +29,16 @@ import sys
 import textwrap
 import time
 import unicodedata
+from contextlib import contextmanager
 from datetime import datetime
 
 import serial
 from PIL import Image, ImageDraw, ImageOps
+
+try:
+    from termios import error as ErreurTermios
+except ImportError:                              # hors Unix
+    ErreurTermios = serial.SerialException
 
 ESC, GS, DLE = b"\x1b", b"\x1d", b"\x10"
 LARGEUR = 512        # points imprimables par défaut : papier 80 mm à 180 dpi
@@ -43,6 +49,15 @@ BANDE = 256          # lignes d'image par commande GS v 0
 
 class ErreurImprimante(RuntimeError):
     pass
+
+
+@contextmanager
+def _liaison():
+    """pyserial laisse passer termios.error quand l'adaptateur est débranché."""
+    try:
+        yield
+    except ErreurTermios as e:
+        raise serial.SerialException(f"Liaison série perdue : {e.args[-1]}") from e
 
 
 class Imprimante:
@@ -100,8 +115,9 @@ class Imprimante:
             bloc = donnees[i:i + BLOC]
             self._attendre_prete()
             debut = time.monotonic()
-            self.serie.write(bloc)
-            self.serie.flush()
+            with _liaison():
+                self.serie.write(bloc)
+                self.serie.flush()
             # 1 octet = 10 bits sur la ligne (start + 8 + stop)
             reste = len(bloc) * 10 / self.baud - (time.monotonic() - debut)
             if reste > 0:
@@ -111,9 +127,10 @@ class Imprimante:
         """Interroge l'imprimante. Lève ErreurImprimante si elle ne répond pas."""
         reponses = {}
         for n in (2, 4):
-            self.serie.reset_input_buffer()
-            self.serie.write(DLE + b"\x04" + bytes([n]))   # DLE EOT n, temps réel
-            r = self.serie.read(1)
+            with _liaison():
+                self.serie.reset_input_buffer()
+                self.serie.write(DLE + b"\x04" + bytes([n]))   # DLE EOT n, temps réel
+                r = self.serie.read(1)
             if not r or r[0] & 0x93 != 0x12:
                 raise ErreurImprimante(
                     f"Pas de réponse valide ({r!r}) : vérifie l'alimentation, "
@@ -246,6 +263,19 @@ def _demo():
             "cloture": "DO NOT REPLY. Water the antenna."}
 
 
+def _lire_fiche(chemin):
+    """Lit une fiche JSON. Lève ValueError si elle est mal formée."""
+    with open(chemin, encoding="utf-8") as fichier:
+        f = json.load(fichier)
+    if not isinstance(f, dict):
+        raise ValueError(f"{chemin} : une fiche doit être un objet JSON.")
+    for champ, genre, attendu in (("illustration", str, "un chemin d'image"),
+                                  ("tableau", dict, "un objet JSON")):
+        if f.get(champ) and not isinstance(f[champ], genre):
+            raise ValueError(f"{chemin} : « {champ} » doit être {attendu}.")
+    return f
+
+
 def main():
     a = argparse.ArgumentParser(description="Impression sur Epson TM-T88III")
     a.add_argument("--port", default="/dev/ttyUSB0")
@@ -274,8 +304,7 @@ def main():
                 p.image(o.image)
                 p.coupe()
             else:
-                with open(o.fiche, encoding="utf-8") as f:
-                    p.fiche(json.load(f))
+                p.fiche(_lire_fiche(o.fiche))
     except (ErreurImprimante, serial.SerialException, OSError, ValueError) as e:
         sys.exit(f"Erreur : {e}")
 

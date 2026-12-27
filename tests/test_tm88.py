@@ -1,5 +1,6 @@
 """Tests sans matériel : le port série est remplacé par SerieFactice."""
 import json
+import os
 import sys
 
 import pytest
@@ -133,6 +134,30 @@ def test_etat_sans_reponse_valide(imprimante, serie, reponse):
     serie.reponses = {2: reponse}
     with pytest.raises(ErreurImprimante, match="Pas de réponse valide"):
         imprimante.etat()
+
+
+# --- adaptateur débranché ---------------------------------------------------
+@pytest.mark.parametrize("action", [
+    lambda p: p.etat(), lambda p: p.texte("a")], ids=["etat", "texte"])
+def test_debranchement(action):
+    """Vrai port pyserial, sur un pseudo-terminal que l'on ferme."""
+    pty = pytest.importorskip("pty")
+    maitre, esclave = pty.openpty()
+    with Imprimante(os.ttyname(esclave), flux="aucun") as p:
+        os.close(esclave)
+        os.close(maitre)
+        with pytest.raises(serial.SerialException):
+            action(p)
+
+
+def test_debranchement_pendant_l_envoi(imprimante, monkeypatch):
+    termios = pytest.importorskip("termios")
+
+    def flush():
+        raise termios.error(5, "Input/output error")
+    monkeypatch.setattr(imprimante.serie, "flush", flush)
+    with pytest.raises(serial.SerialException, match="Liaison série perdue"):
+        imprimante.brut(b"abc")
 
 
 # --- texte ----------------------------------------------------------------
@@ -280,6 +305,20 @@ def test_cli_fiche_illisible(cli, tmp_path, contenu):
         fichier.write_text(contenu)
     with pytest.raises(SystemExit, match="Erreur :"):
         cli("--fiche", str(fichier))
+
+
+@pytest.mark.parametrize("contenu, message", [
+    ([], "une fiche doit être un objet"),
+    (None, "une fiche doit être un objet"),
+    ({"titre": "T", "tableau": ["a"]}, "« tableau » doit être"),
+    ({"titre": "T", "illustration": 3}, "« illustration » doit être"),
+])
+def test_cli_fiche_mal_formee(cli, serie, tmp_path, contenu, message):
+    fichier = tmp_path / "fiche.json"
+    fichier.write_text(json.dumps(contenu))
+    with pytest.raises(SystemExit, match=message):
+        cli("--fiche", str(fichier))
+    assert serie.ouverts[-1].recu == INIT            # rien n'est imprimé
 
 
 def test_cli_port_absent(cli, monkeypatch):
