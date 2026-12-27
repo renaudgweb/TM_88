@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [0.1.0] - non publié
+## [0.1.0] - 2026-12-27
 
 Première version distribuée sur PyPI.
 
